@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jacob K Mathew — Hardware Design Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F6F4EE;
+    --paper-line: #E4E1D5;
+    --ink: #1B2028;
+    --ink-soft: #4B5160;
+    --muted: #8B8F99;
+    --copper: #B5651D;
+    --copper-deep: #8F4E16;
+    --copper-bg: #F2E2CD;
+    --solder: #1F6E4A;
+    --solder-bg: #E1EEE6;
+    --display: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background:
+      linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0/100% 28px,
+      var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+  ::selection { background: var(--copper-bg); color: var(--copper-deep); }
+
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 28px; position: relative; }
+
+  /* trace spine */
+  .spine {
+    position: absolute;
+    left: 6px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--paper-line);
+  }
+  .spine-fill {
+    position: absolute;
+    left: 6px;
+    top: 0;
+    width: 2px;
+    background: var(--copper);
+    height: 0%;
+    transition: height .1s linear;
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav {
+    position: sticky; top: 0;
+    background: rgba(246, 244, 238, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--paper-line);
+    z-index: 10;
+  }
+  .nav-inner {
+    max-width: 820px; margin: 0 auto; padding: 16px 28px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-logo { font-family: var(--mono); font-weight: 700; font-size: 13px; letter-spacing: .02em; }
+  .nav-logo span { color: var(--copper); }
+  .nav-links { display: flex; gap: 26px; list-style: none; font-family: var(--mono); font-size: 12.5px; }
+  .nav-links a { text-decoration: none; color: var(--ink-soft); transition: color .15s ease; }
+  .nav-links a:hover { color: var(--ink); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--copper); outline-offset: 3px; }
+
+  /* ---------- HERO / DATASHEET HEADER ---------- */
+  .hero { padding: 60px 0 50px 44px; }
+  .part-no {
+    font-family: var(--mono); font-size: 12px; color: var(--copper-deep);
+    background: var(--copper-bg); display: inline-block;
+    padding: 4px 10px; border-radius: 3px; letter-spacing: .03em;
+  }
+  .hero h1 {
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(34px, 6vw, 52px);
+    margin-top: 16px; line-height: 1.08;
+  }
+  .hero .role {
+    font-family: var(--mono); font-size: 15px; color: var(--ink-soft);
+    margin-top: 10px;
+  }
+  .hero p.summary { color: var(--ink-soft); max-width: 56ch; margin-top: 18px; font-size: 15.5px; }
+
+  .spec-block {
+    margin-top: 30px; border: 1px solid var(--paper-line); border-radius: 8px;
+    overflow: hidden; background: #FCFBF8;
+  }
+  .spec-row { display: flex; border-bottom: 1px solid var(--paper-line); }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-cell { flex: 1; padding: 12px 16px; border-right: 1px solid var(--paper-line); }
+  .spec-cell:last-child { border-right: none; }
+  .spec-cell .k { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .spec-cell .v { font-family: var(--mono); font-weight: 700; font-size: 16px; margin-top: 4px; }
+
+  .hero-links { display: flex; gap: 14px; margin-top: 26px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--mono); font-size: 12.5px; padding: 10px 16px; border-radius: 6px;
+    text-decoration: none; border: 1px solid var(--paper-line); transition: transform .12s ease, border-color .12s ease;
+  }
+  .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .btn:hover { transform: translateY(-1px); border-color: var(--ink-soft); }
+
+  /* ---------- SECTIONS / REF DESIGNATORS ---------- */
+  section { padding: 50px 0 50px 44px; border-top: 1px solid var(--paper-line); position: relative; }
+  .ref {
+    position: absolute; left: -3px; top: 50px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--paper); border: 2px solid var(--copper);
+  }
+  .designator {
+    display: flex; align-items: baseline; gap: 10px;
+    font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-bottom: 18px;
+  }
+  .designator .tag { color: var(--copper-deep); font-weight: 700; }
+  h2.title { font-family: var(--display); font-size: 24px; font-weight: 700; margin-bottom: 18px; }
+
+  /* ---------- ABOUT ---------- */
+  .about p { color: var(--ink-soft); max-width: 62ch; }
+  .about p + p { margin-top: 12px; }
+  .facts { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .fact { border: 1px solid var(--paper-line); border-radius: 8px; padding: 14px; background: #FCFBF8; }
+  .fact .n { font-family: var(--mono); font-weight: 700; font-size: 20px; color: var(--copper-deep); }
+  .fact .l { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ---------- PROJECTS (IC chip cards) ---------- */
+  .project {
+    position: relative;
+    border: 1px solid var(--paper-line); border-radius: 4px;
+    padding: 22px 24px 20px; margin-bottom: 20px; background: #FCFBF8;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .project:hover { border-color: var(--copper); transform: translateY(-2px); }
+  .project::before, .project::after {
+    content: ""; position: absolute; left: 18px; right: 18px; height: 3px;
+    background: repeating-linear-gradient(90deg, var(--ink-soft) 0 6px, transparent 6px 14px);
+    opacity: .35;
+  }
+  .project::before { top: -3px; }
+  .project::after { bottom: -3px; }
+  .project-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .project-head h3 { font-family: var(--display); font-size: 17px; font-weight: 700; }
+  .project-status { font-family: var(--mono); font-size: 10.5px; padding: 3px 9px; border-radius: 20px; background: var(--solder-bg); color: var(--solder); white-space: nowrap; }
+  .project-status.prototype { background: var(--copper-bg); color: var(--copper-deep); }
+  .project p.desc { color: var(--ink-soft); margin-top: 8px; font-size: 14.5px; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .tag { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--paper-line); padding: 4px 9px; border-radius: 4px; }
+  .project-links { margin-top: 14px; display: flex; gap: 16px; }
+  .project-links a { font-family: var(--mono); font-size: 12.5px; text-decoration: none; color: var(--copper-deep); border-bottom: 1px solid var(--copper-deep); }
+
+  /* ---------- SKILLS ---------- */
+  .skill-groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  .skill-group .g-title { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  .skill-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-list li { font-family: var(--mono); font-size: 12.5px; padding: 6px 11px; border: 1px solid var(--paper-line); border-radius: 6px; background: #FCFBF8; }
+
+  /* ---------- CONTACT ---------- */
+  .contact-box { background: var(--ink); color: var(--paper); border-radius: 10px; padding: 36px 28px; }
+  .contact-box .designator { color: #9CA3AF; }
+  .contact-box .designator .tag { color: #E3A468; }
+  .contact-box h2.title { color: var(--paper); }
+  .contact-box p { color: #C7C9D1; max-width: 50ch; }
+  .contact-links { margin-top: 22px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .contact-links a {
+    font-family: var(--mono); font-size: 12.5px; color: var(--paper); text-decoration: none;
+    border: 1px solid #3A3D46; padding: 10px 16px; border-radius: 6px; transition: border-color .15s ease;
+  }
+  .contact-links a:hover { border-color: var(--copper); }
+
+  footer { text-align: center; padding: 26px 0 40px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+  .reveal.show { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .spine-fill { transition: none; }
+  }
+
+  @media (max-width: 640px) {
+    .facts { grid-template-columns: 1fr 1fr; }
+    .skill-groups { grid-template-columns: 1fr; }
+    .nav-links { gap: 14px; }
+    .spec-row { flex-direction: column; }
+    .spec-cell { border-right: none; border-bottom: 1px solid var(--paper-line); }
+    .spec-cell:last-child { border-bottom: none; }
+    .wrap { padding-left: 20px; }
+    .hero, section { padding-left: 20px; }
+    .ref { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">jacob<span>.</span>k</div>
+    <ul class="nav-links">
+      <li><a href="#about">about</a></li>
+      <li><a href="#projects">projects</a></li>
+      <li><a href="#skills">skills</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="spine"></div>
+  <div class="spine-fill" id="spineFill"></div>
+
+  <section class="hero" style="border-top: none;">
+    <span class="part-no">JKM-01 · REV A</span>
+    <h1>Jacob K Mathew</h1>
+    <div class="role">Hardware Design Engineer | Embedded Systems Engineer | Product Development Engineer</div>
+    <p class="summary">Designing reliable hardware solutions from concept to production, with expertise in PCB design, embedded systems, and renewable energy technologies. Passionate about creating innovative, production-ready electronic products that combine performance, efficiency, and practical engineering.</p>
+
+    <div class="spec-block">
+      <div class="spec-row">
+        <div class="spec-cell"><div class="k">Experience</div><div class="v">2+ yrs</div></div>
+        <div class="spec-cell"><div class="k">Focus</div><div class="v">Hardware • PCB • Embedded • Product Dev</div></div>
+        <div class="spec-cell"><div class="k">Based in</div><div class="v">Kollam, Kerala, IN</div></div>
+      </div>
+    </div>
+
+    <div class="hero-links">
+      <a class="btn primary" href="#projects">View projects</a>
+      <a class="btn" href="#contact">Get in touch</a>
+      <a class="btn" href="#" download>Download resume</a>
+    </div>
+  </section>
+
+  <section id="about" class="reveal">
+    <div class="ref"></div>
+    <div class="designator"><span class="tag">U1</span> — about</div>
+    <h2 class="title">About</h2>
+    <div class="about">
+      <p>I am a multidisciplinary Hardware Design Engineer with over two years of experience in electronic hardware and mechanical product development, specializing in renewable energy and embedded systems. My expertise includes PCB design, analog and digital circuit development, embedded electronics, battery management systems (BMS), power electronics, and 3D CAD modeling. I enjoy transforming ideas into reliable, manufacturable products through every stage of development — from concept and simulation to prototyping, testing, validation, and production.</p>
+      <p>I hold a Bachelor's degree in Electrical and Electronics Engineering and have worked on developing innovative electronic products including solar power systems, battery management solutions, DC-DC converters, and embedded control systems. My engineering approach focuses on practical problem-solving, continuous learning, and designing products that meet high standards of quality, reliability, and performance. I am also expanding my expertise in advanced embedded systems, IoT technologies, and next-generation electronic product development while preparing for international career opportunities.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><div class="n">2+</div><div class="l">years experience</div></div>
+      <div class="fact"><div class="n">6</div><div class="l">production boards</div></div>
+      <div class="fact"><div class="n">3</div><div class="l">prototypes built</div></div>
+    </div>
+  </section>
+
+  <section id="projects" class="reveal">
+    <div class="ref"></div>
+    <div class="designator"><span class="tag">U2</span> — projects</div>
+    <h2 class="title">Projects</h2>
+
+    <div class="project">
+      <div class="project-head">
+        <h3>Electronic Speed Controller for BLDC</h3>
+        <span class="project-status prototype">prototype</span>
+      </div>
+      <p class="desc">Designed and developed an ESC that improved BLDC motor efficiency by 15%, enabling precise speed regulation through PWM.</p>
+      <div class="tags">
+        <span class="tag">KiCad</span><span class="tag">4-layer PCB</span><span class="tag">BLDC</span><span class="tag">PWM</span>
+      </div>
+    </div>
+
+    <div class="project">
+      <div class="project-head">
+        <h3>Smart Solar Streetlight Charging System</h3>
+        <span class="project-status prototype">prototype</span>
+      </div>
+      <p class="desc">Engineered an intelligent solar-powered streetlight charging system with adaptive battery switching for optimal energy utilization.</p>
+      <div class="tags">
+        <span class="tag">KiCad</span><span class="tag">2-layer PCB</span><span class="tag">Solar</span><span class="tag">Battery Switching</span>
+      </div>
+    </div>
+
+    <div class="project">
+      <div class="project-head">
+        <h3>Switchable Configuration BMS System</h3>
+        <span class="project-status prototype">prototype</span>
+      </div>
+      <p class="desc">Developed a configurable BMS system to enhance battery balancing and longevity with dynamic switching for energy optimization.</p>
+      <div class="tags">
+        <span class="tag">KiCad</span><span class="tag">2-layer PCB</span><span class="tag">BMS</span><span class="tag">Battery Balancing</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" class="reveal">
+    <div class="ref"></div>
+    <div class="designator"><span class="tag">U3</span> — skills</div>
+    <h2 class="title">Skills</h2>
+    <div class="skill-groups">
+      <div class="skill-group">
+        <div class="g-title">Design & tools</div>
+        <ul class="skill-list">
+          <li>KiCad</li><li>Fusion 360</li><li>AutoCAD</li><li>SPICE</li><li>MATLAB</li><li>Autodesk Inventor</li><li>SolidWorks</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <div class="g-title">Domains</div>
+        <ul class="skill-list">
+          <li>Analog design</li><li>Digital logic</li><li>Embedded firmware</li><li>BMS</li><li>Power electronics</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="reveal">
+    <div class="ref"></div>
+    <div class="contact-box">
+      <div class="designator"><span class="tag">U4</span> — contact</div>
+      <h2 class="title">Let's work together</h2>
+      <p>Open to full-time roles, freelance projects, and interesting hardware problems. Reach out and I'll usually reply within a day or two.</p>
+      <div class="contact-links">
+        <a href="mailto:jacobkmathew1999@gmail.com">jacobkmathew1999@gmail.com</a>
+        <a href="https://www.linkedin.com/in/jacobkmathew1251" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/Jacobkmathew312" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>built by Jacob K Mathew — updated 2026</footer>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  const spineFill = document.getElementById('spineFill');
+  function updateSpine() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    spineFill.style.height = Math.min(pct, 100) + '%';
+  }
+  window.addEventListener('scroll', updateSpine, { passive: true });
+  updateSpine();
+</script>
+
+</body>
+</html>
